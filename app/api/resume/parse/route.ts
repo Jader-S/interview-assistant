@@ -9,7 +9,8 @@ export async function POST(req: NextRequest) {
     }
     const parsed = parseResume(text.trim());
     return NextResponse.json(parsed);
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : '解析简历失败';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createHmac } from 'crypto';
+import { createDecipheriv, createHmac } from 'crypto';
 import { getDb } from '@/lib/db';
 import { generateId } from '@/lib/uuid';
 import { chat, ChatMessage } from '@/lib/minimax';
@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
   // -------------------------------------------------------------------------
   // 场景2: 获取当前会话状态
   // -------------------------------------------------------------------------
-  let { sessionId, isNew } = getOrCreateSession(openId, db);
+  let { sessionId } = getOrCreateSession(openId, db);
   const session = db.prepare('SELECT * FROM sessions WHERE id = ? AND status = ?').get(sessionId, 'active') as {
     id: string;
     resume_text: string;
@@ -345,7 +345,6 @@ export async function POST(req: NextRequest) {
 // AES 解密（兼容企业微信 AES 模式）
 // ---------------------------------------------------------------------------
 function decryptEostr(encryptedStr: string, aesKey: string): string {
-  const { createDecipheriv, createHash } = require('crypto');
   const encrypted = Buffer.from(encryptedStr, 'base64');
   const key = Buffer.from(aesKey + '=', 'utf-8');
   

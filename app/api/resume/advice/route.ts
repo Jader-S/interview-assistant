@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { chat } from '@/lib/minimax';
 import { parseResume } from '@/lib/resume_parser';
 
+interface AdviceResponse {
+  sections?: Array<{
+    title: string;
+    current: string;
+    suggestion: string;
+  }>;
+}
+
 const ADVICE_PROMPT = `你是一个专业的简历优化顾问。请根据以下简历和目标岗位，给出具体的修改建议。
 
 简历：
@@ -51,7 +59,7 @@ export async function POST(req: NextRequest) {
     ]);
 
     // 解析 LLM 返回的 JSON
-    let adviceJson: any = null;
+    let adviceJson: AdviceResponse | null = null;
     try {
       const jsonMatch = advice.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
@@ -65,7 +73,8 @@ export async function POST(req: NextRequest) {
       parsed,
       advice: adviceJson || { sections: [{ title: '简历建议', current: '', suggestion: advice }] },
     });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : '生成简历建议失败';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -26,6 +26,16 @@ export const INTERVIEW_SYSTEM_PROMPT = `你是一个专业的高级技术面试�
 
 用户输入"结束面试"或"完成"时，触发面试结束流程。`;
 
+export const PREP_SYSTEM_PROMPT = `你是一个专业的面试准备教练，擅长基于候选人简历、目标岗位、招聘 JD 和准备周期，生成可执行的面试准备方案。
+
+输出要求：
+- 必须只输出合法 JSON，不要使用 Markdown，不要使用代码块，不要输出 JSON 之外的任何解释文字
+- JSON 顶层必须是对象，必须包含以下 key：
+  "summary", "self_introduction", "project_story_bank", "tech_review_route", "frequent_questions", "battle_cards", "mock_interview_plan"
+- 所有字段内容必须使用中文
+- 数组元素应尽量结构化，便于前端直接展示
+- 如果输入信息不足，也要基于已知信息给出可执行建议，不要留空`;
+
 export const INTERVIEW_END_TEMPLATE = (resume: string, messages: {role: string; content: string}[]) => `请根据以下面试对话，给出综合评价。
 
 简历：
@@ -61,4 +71,96 @@ ${resume}
     : history.map(m => `${m.role === 'assistant' ? '面试官' : '候选人'}：${m.content}`).join('\n') + '\n\n请继续面试，提问或追问。';
 
   return context;
+}
+
+export interface PrepPromptInput {
+  title?: string;
+  target_position?: string;
+  target_company?: string;
+  interview_stage?: string;
+  preparation_days?: number;
+  resume_text?: string;
+  history_highlights?: string;
+  learning_route?: string;
+  jd_text?: string;
+}
+
+export function buildPrepPrompt(input: PrepPromptInput): string {
+  return `请基于以下信息生成面试准备中心方案。
+
+档案标题：${input.title || '未命名面试准备'}
+目标岗位：${input.target_position || '技术岗位'}
+目标公司：${input.target_company || '未指定'}
+面试阶段：${input.interview_stage || '未指定'}
+准备天数：${input.preparation_days || 7}
+
+简历内容：
+${input.resume_text || '未提供'}
+
+过往经历/亮点补充：
+${input.history_highlights || '未提供'}
+
+当前学习路线/已准备内容：
+${input.learning_route || '未提供'}
+
+招聘 JD：
+${input.jd_text || '未提供'}
+
+请严格输出一个合法 JSON 对象，结构如下：
+{
+  "summary": {
+    "positioning": "候选人定位",
+    "strengths": ["优势1"],
+    "risks": ["风险1"],
+    "focus": ["准备重点1"]
+  },
+  "self_introduction": {
+    "one_minute": "1分钟版本",
+    "three_minutes": "3分钟版本",
+    "keywords": ["关键词1"]
+  },
+  "project_story_bank": [
+    {
+      "title": "项目故事标题",
+      "scenario": "背景",
+      "task": "任务",
+      "action": "行动",
+      "result": "结果",
+      "follow_up_questions": ["追问1"]
+    }
+  ],
+  "tech_review_route": [
+    {
+      "day": 1,
+      "theme": "复习主题",
+      "tasks": ["任务1"],
+      "checkpoint": "验收标准"
+    }
+  ],
+  "frequent_questions": [
+    {
+      "question": "高频问题",
+      "answer_points": ["回答要点1"],
+      "pitfalls": ["避坑点1"]
+    }
+  ],
+  "battle_cards": [
+    {
+      "scenario": "面试场景",
+      "response": "应对话术",
+      "evidence": "支撑材料"
+    }
+  ],
+  "mock_interview_plan": {
+    "opening": "模拟面试开场白",
+    "rounds": [
+      {
+        "name": "轮次名称",
+        "goal": "考察目标",
+        "questions": ["问题1"]
+      }
+    ],
+    "closing": "结束方式"
+  }
+}`;
 }

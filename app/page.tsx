@@ -14,6 +14,23 @@ interface SessionResult {
   skill_summary: string;
 }
 
+interface InterviewSession {
+  target_position?: string;
+  status?: string;
+}
+
+interface InterviewMessageRow {
+  role: string;
+  content: string;
+}
+
+interface InterviewResponse {
+  session?: InterviewSession;
+  messages?: InterviewMessageRow[];
+  result?: SessionResult | null;
+  error?: string;
+}
+
 export default function HomePage() {
   const [step, setStep] = useState<'input' | 'interview' | 'result'>('input');
   const [resume, setResume] = useState('');
@@ -28,6 +45,17 @@ export default function HomePage() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('sessionId');
+    if (!id) return;
+
+    setSessionId(id);
+    setLoading(true);
+    void loadMessages(id)
+      .catch(e => console.error(e))
+      .finally(() => setLoading(false));
+  }, []);
 
   async function startInterview() {
     if (!resume.trim()) return;
@@ -53,14 +81,23 @@ export default function HomePage() {
 
   async function loadMessages(id: string) {
     const res = await fetch(`/api/interview?id=${id}`);
-    const data = await res.json();
+    const data = await res.json() as InterviewResponse;
+    if (!res.ok) {
+      throw new Error(data.error || '加载面试会话失败');
+    }
+
     if (data.messages) {
-      setMessages(data.messages.map((m: any) => ({ role: m.role as 'user' | 'assistant', content: m.content })));
+      setMessages(data.messages.map(m => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: m.content,
+      })));
     }
-    if (data.result) {
-      setResult(data.result);
-      setStep('result');
+    if (data.session?.target_position) {
+      setPosition(data.session.target_position);
     }
+
+    setResult(data.result || null);
+    setStep(data.result ? 'result' : 'interview');
   }
 
   async function sendMessage() {
@@ -106,6 +143,7 @@ export default function HomePage() {
             <span className="text-lg font-bold text-gray-800">🤖 AI 面试助手</span>
             <div className="flex gap-1">
               <Link href="/" className="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700">模拟面试</Link>
+              <Link href="/prep" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">面试准备</Link>
               <Link href="/history" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">面试记录</Link>
               <Link href="/market" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">市场洞察</Link>
               <Link href="/resume" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">简历优化</Link>

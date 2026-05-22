@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import * as fs from 'fs';
 import path from 'path';
 
 const DB_PATH = path.join(process.cwd(), 'data', 'interview.db');
@@ -7,7 +8,6 @@ let _db: Database.Database | null = null;
 
 export function getDb(): Database.Database {
   if (!_db) {
-    const fs = require('fs');
     const dir = path.dirname(DB_PATH);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     _db = new Database(DB_PATH);
@@ -109,6 +109,15 @@ export interface MarketSummary {
   top_cities: { city: string; count: number }[];
   top_skills: { skill: string; count: number }[];
   trend_30d: { date: string; job_count: number }[];
+}
+
+interface MarketTrendRow {
+  date: string;
+  keyword: string;
+  job_count: number;
+  avg_salary_min: number;
+  avg_salary_max: number;
+  top_skills: string;
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -240,7 +249,7 @@ export function getMarketTrends(keyword: string, days = 30): MarketTrend[] {
     FROM market_trends
     WHERE keyword = ? AND date >= ?
     ORDER BY date ASC
-  `).all(keyword, since) as any[];
+  `).all(keyword, since) as MarketTrendRow[];
 
   return rows.map(r => ({
     ...r,

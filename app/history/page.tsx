@@ -77,12 +77,18 @@ export default function HistoryPage() {
   }
 
   if (loading) {
-    return <div className="flex justify-center items-center h-64 text-gray-400">加载中...</div>;
+    return (
+      <main className="min-h-screen bg-gray-50">
+        <TopNav />
+        <div className="flex justify-center items-center h-64 text-gray-400">加载中...</div>
+      </main>
+    );
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <main className="min-h-screen bg-gray-50">
+      <TopNav />
+      <div className="max-w-3xl mx-auto space-y-6 py-8 px-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-800">📝 面试记录</h1>
@@ -154,5 +160,24 @@ export default function HistoryPage() {
         )}
       </div>
     </main>
+  );
+}
+
+function TopNav() {
+  return (
+    <nav className="bg-white border-b border-gray-100 sticky top-0 z-10">
+      <div className="max-w-5xl mx-auto px-4">
+        <div className="flex items-center gap-6 h-14">
+          <span className="text-lg font-bold text-gray-800">🤖 AI 面试助手</span>
+          <div className="flex gap-1 overflow-x-auto">
+            <Link href="/" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">模拟面试</Link>
+            <Link href="/prep" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">面试准备</Link>
+            <Link href="/history" className="px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-50 text-blue-700">面试记录</Link>
+            <Link href="/market" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">市场洞察</Link>
+            <Link href="/resume" className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">简历优化</Link>
+          </div>
+        </div>
+      </div>
+    </nav>
   );
 }

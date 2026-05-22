@@ -24,17 +24,29 @@ export async function POST(req: NextRequest) {
     `).run(id, '你好！我是AI面试官。请简单介绍一下你自己，以及你应聘的目标岗位是什么？');
 
     return NextResponse.json({ id, sessionId: id });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : '创建面试失败';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
+  const all = searchParams.get('all');
   const id = searchParams.get('id');
-  if (!id) return NextResponse.json({ error: '缺少session id' }, { status: 400 });
 
   const db = getDb();
+
+  if (all === '1') {
+    const sessions = db.prepare(
+      'SELECT * FROM sessions ORDER BY created_at ASC'
+    ).all();
+
+    return NextResponse.json({ sessions });
+  }
+
+  if (!id) return NextResponse.json({ error: '缺少session id' }, { status: 400 });
+
   const session = db.prepare('SELECT * FROM sessions WHERE id = ?').get(id);
   if (!session) return NextResponse.json({ error: '会话不存在' }, { status: 404 });
 

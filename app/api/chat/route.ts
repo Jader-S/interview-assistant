@@ -4,7 +4,6 @@ import { generateId } from '@/lib/uuid';
 import { chat, ChatMessage } from '@/lib/minimax';
 import {
   INTERVIEW_SYSTEM_PROMPT,
-  INTERVIEW_END_TEMPLATE,
   buildInterviewPrompt,
 } from '@/lib/prompts';
 
@@ -65,7 +64,8 @@ export async function POST(req: NextRequest) {
       reply,
       sessionStatus: 'active',
     });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : '创建面试会话失败';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

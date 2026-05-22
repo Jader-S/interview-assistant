@@ -60,11 +60,8 @@ const ALL_SKILLS = Object.values(SKILL_KEYWORDS).flat();
 // ──────────────────────────────────────────────────────────────
 
 export function parseResume(text: string): ParsedResume {
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  const lowerText = text.toLowerCase();
-
   // 姓名: 第一行或"姓名:"后面
-  let name = extractField(text, [/^([^\s\d]{2,4})(?:[，,]|老师|先生|女士)/, /姓名[：:]\s*(.+)/, /^([^\s\d]{2,4})$/]);
+  const name = extractField(text, [/^([^\s\d]{2,4})(?:[，,]|老师|先生|女士)/, /姓名[：:]\s*(.+)/, /^([^\s\d]{2,4})$/]);
 
   // 联系方式
   const email = extractOne(text, /[\w.-]+@[\w.-]+\.\w+/);
@@ -93,7 +90,7 @@ export function parseResume(text: string): ParsedResume {
   const highlights = extractHighlights(text);
 
   // 弱点检测
-  const weaknesses = detectWeaknesses(text, { skills, projects, highlights, email, phone });
+  const weaknesses = detectWeaknesses(text, { skills, projects, email, phone });
 
   return {
     name,
@@ -238,7 +235,7 @@ function extractHighlights(text: string): string[] {
 
 function detectWeaknesses(
   text: string,
-  { skills, projects, highlights, email, phone }: Pick<ParsedResume, 'skills' | 'projects' | 'highlights' | 'email' | 'phone'>
+  { skills, projects, email, phone }: Pick<ParsedResume, 'skills' | 'projects' | 'email' | 'phone'>
 ): string[] {
   const weaknesses: string[] = [];
 
